@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Deleted Records art. Concept: a pixel desktop. The "Deleted records" window lists the real deleted rows; the bin's
+     lid pops and INV-1042 jumps back out on Restore. Variants: #hero, #hero-dark (2560x1280), #social (1280x640),
+     #dir (2560x1440). See CONCEPT.md. -->
+<style>
+  @font-face { font-family:"Silk"; src:url(fonts/Silkscreen-Regular.ttf); font-weight:400; }
+  @font-face { font-family:"Silk"; src:url(fonts/Silkscreen-Bold.ttf); font-weight:700; }
+  @font-face { font-family:"Pix"; src:url(fonts/VT323-Regular.ttf); }
+  @font-face { font-family:"JB"; src:url(fonts/JetBrainsMono.ttf); font-weight:100 800; }
+  :root { --desk:#D7DCE2; --ink:#0B0D10; --cyan:#00A7C2; --win:#FFFFFF; --soft:#5A6470; --title:#0B0D10; --sel:#BDEFF6; }
+  body.dark { --desk:#0F1A1F; --title:#EAF6F8; --soft:#93A4AE; }
+  body.dark .win { box-shadow:16px 16px 0 #00A7C2; }
+  * { margin:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:var(--desk); }
+  #stage { position:absolute; left:0; top:0; width:2560px; height:1440px; transform-origin:0 0; image-rendering:pixelated; }
+  .abs { position:absolute; }
+  .win { background:var(--win); border:8px solid var(--ink); box-shadow:16px 16px 0 var(--ink); font-family:"Pix"; color:var(--ink); }
+  .bar { height:84px; background:var(--cyan); border-bottom:8px solid var(--ink); display:flex; align-items:center; gap:28px; padding:0 26px; }
+  .close { width:40px; height:40px; background:var(--win); border:6px solid var(--ink); }
+  .bar b { font-family:"Silk"; font-weight:700; font-size:40px; letter-spacing:1px; }
+  .bar span { margin-left:auto; font-size:44px; }
+  table { width:100%; border-collapse:collapse; font-size:46px; }
+  th { text-align:left; font-weight:400; font-size:38px; color:var(--soft); padding:22px 20px 14px; border-bottom:4px solid var(--ink); }
+  td { padding:12px 20px; border-bottom:4px dotted #9AA6B2; white-space:nowrap; }
+  td small { display:block; font-size:34px; line-height:.9; color:var(--soft); }
+  tr.sel td { background:var(--sel); }
+  .tag { font-size:34px; border:4px solid var(--ink); padding:2px 10px; }
+  .btn { display:inline-block; font-family:"Silk"; font-weight:700; font-size:28px; border:6px solid var(--ink); padding:6px 16px; background:var(--win); box-shadow:6px 6px 0 var(--ink); }
+  tr.sel .btn { background:var(--cyan); }
+  .view { font-size:40px; color:var(--soft); margin-right:22px; }
+  .title { font-family:"Silk"; font-weight:700; color:var(--title); line-height:.9; letter-spacing:0; }
+  .title small { display:block; font-family:"Pix"; font-weight:400; font-size:.46em; letter-spacing:0; color:var(--soft); margin-top:.5em; }
+  .facts { font-family:"Pix"; color:var(--soft); line-height:1.2; }
+  .facts code { font-family:"JB"; font-size:.72em; color:var(--title); }
+  .label { font-family:"Pix"; color:var(--title); }
+  .maker { position:absolute; font-family:"JB"; color:var(--soft); }
+  svg.px { position:absolute; shape-rendering:crispEdges; overflow:visible; }
+</style></head>
+<body data-wait="1">
+<div id="stage">
+  <div class="abs win" id="win">
+    <div class="bar"><div class="close"></div><b>Deleted records</b><span>5 items</span></div>
+    <table>
+      <tr><th>Record</th><th>Type</th><th>Deleted by</th><th>Deleted</th><th></th></tr>
+      <tr><td>Umbrella Foods<small>#5</small></td><td><span class="tag">Customer</span></td><td>Sara Admin</td><td>8 seconds ago</td><td><span class="view">View</span><span class="btn">Restore</span></td></tr>
+      <tr class="sel"><td>INV-1042<small>#3</small></td><td><span class="tag">Invoice</span></td><td>Sara Admin</td><td>8 seconds ago</td><td><span class="view">View</span><span class="btn" id="restore">Restore</span></td></tr>
+      <tr><td>INV-1047<small>#8</small></td><td><span class="tag">Invoice</span></td><td>Sara Admin</td><td>3 days ago</td><td><span class="view">View</span><span class="btn">Restore</span></td></tr>
+      <tr><td>INV-1049<small>#10</small></td><td><span class="tag">Invoice</span></td><td>Omar Editor</td><td>1 week ago</td><td><span class="view">View</span><span class="btn">Restore</span></td></tr>
+      <tr><td>Initech<small>#4</small></td><td><span class="tag">Customer</span></td><td>Omar Editor</td><td>2 weeks ago</td><td><span class="view">View</span><span class="btn">Restore</span></td></tr>
+    </table>
+  </div>
+  <div class="abs title" id="title">Deleted Records<small id="sub">a recycle bin for your Filament panel</small></div>
+  <div class="abs facts" id="facts">Browse, preview, restore or permanently delete<br>the records spatie/laravel-deleted-models kept.<br><br>Free · MIT · Filament 4 and 5<br><code>composer require amjadiqbal/filament-deleted-records</code></div>
+  <svg class="px" id="bin"></svg>
+  <svg class="px" id="doc"></svg>
+  <div class="abs label" id="lab">INV-1042</div>
+  <svg class="px" id="trail"></svg>
+  <svg class="px" id="cursor"></svg>
+</div>
+<div class="maker" id="maker">amjadiqbal / filament</div>
+<script>
+  // Per variant (stage units, 2560 wide): win [x,y,w], title [x,y,size], bin [x,y,cell], doc [x,y,cell], stage scale.
+  const V = {
+    'hero':   { k:1,  win:[150,130,1640], title:[150,1010,104], bin:[1960,600,17], doc:[2150,90,14], facts:null, maker:[150,44,24] },
+    'social': { k:.5, win:[90,100,1560],  title:[90,1010,120],  bin:[1900,560,18], doc:[2090,60,15], facts:null, maker:[36,16,14], social:true },
+    'dir':    { k:1,  win:[150,130,1640], title:[150,990,84],   bin:[1960,640,18], doc:[2150,130,14], facts:[150,1150,40], maker:[160,48,24] },
+  };
+  V['hero-dark'] = { ...V.hero, dark:true };
+  const v = V[location.hash.slice(1) || 'hero'];
+  if (v.dark) document.body.classList.add('dark');
+  const $ = id => document.getElementById(id);
+  $('stage').style.transform = `scale(${v.k})`;
+  const w = $('win'); w.style.left = v.win[0]+'px'; w.style.top = v.win[1]+'px'; w.style.width = v.win[2]+'px';
+  if (v.social) { [...document.querySelectorAll('tr')].slice(4).forEach(r => r.remove()); document.querySelectorAll('th:nth-child(4),td:nth-child(4)').forEach(c => c.remove()); }
+  const t = $('title'); t.style.left = v.title[0]+'px'; t.style.top = v.title[1]+'px'; t.style.fontSize = v.title[2]+'px';
+  const fa = $('facts'); if (v.facts) { fa.style.left = v.facts[0]+'px'; fa.style.top = v.facts[1]+'px'; fa.style.fontSize = v.facts[2]+'px'; $('sub').style.display='none'; } else fa.style.display = 'none';
+  const m = $('maker'); m.style.right = v.maker[0]+'px'; m.style.bottom = v.maker[1]+'px'; m.style.fontSize = v.maker[2]+'px';
+
+  // Pixel bitmaps, drawn by hand. X ink, w white, c cyan, . clear.
+  const C = { X:'#0B0D10', w:'#FFFFFF', c:'#00A7C2', s:'#BDEFF6' };
+  const draw = (svg, rows, x, y, cell) => {
+    let r = ''; rows.forEach((row, j) => [...row].forEach((ch, i) => { if (C[ch]) r += `<rect x="${i*cell}" y="${j*cell}" width="${cell}" height="${cell}" fill="${C[ch]}"/>`; }));
+    svg.setAttribute('width', rows[0].length * cell); svg.setAttribute('height', rows.length * cell);
+    svg.style.left = x + 'px'; svg.style.top = y + 'px'; svg.innerHTML = r; };
+  // the bin: lid popped up and knocked to the left, a tapered ribbed body
+  const lid = [
+    '..........XXXXXXX.........',
+    '..........XwwwwwX.........',
+    'XXXXXXXXXXXXXXXXXXXXXXXXXX',
+    'XccccccccccccccccccccccccX',
+    'XXXXXXXXXXXXXXXXXXXXXXXXXX'];
+  const body = []; const H = 26, W = 24;
+  for (let j = 0; j < H; j++) { const inset = Math.floor(j / 9); let row = '';
+    for (let i = 0; i < W; i++) {
+      if (i < inset || i >= W - inset) row += '.';
+      else if (j === 0 || j === H - 1 || i === inset || i === W - inset - 1) row += 'X';
+      else if (j > 2 && j < H - 3 && [6, 10, 13, 17].includes(i)) row += 'X';
+      else row += 'w'; }
+    body.push(row); }
+  // lid sits 5 rows above the body, shifted left; three motion ticks between them
+  const bin = [];
+  lid.forEach(r => bin.push(r + '....'));
+  bin.push('.c..........................c.');
+  bin.push('..c........................c..');
+  bin.push('...c......................c...');
+  bin.push('..............................');
+  body.forEach(r => bin.push('...' + r + '...'));
+  draw($('bin'), bin, v.bin[0], v.bin[1], v.bin[2]);
+  // the restored document, flying up out of the bin
+  const doc = [
+    'XXXXXXXXXX....',
+    'XwwwwwwwwXX...',
+    'XwwwwwwwwXwX..',
+    'XwwwwwwwwXwwX.',
+    'XwwwwwwwwXXXXX',
+    'XwwwwwwwwwwwwX',
+    'XwwXXXXXXXXwwX',
+    'XwwwwwwwwwwwwX',
+    'XwwXXXXXXwwwwX',
+    'XwwwwwwwwwwwwX',
+    'XwwXXXXXXXXwwX',
+    'XwwwwwwwwwwwwX',
+    'XwwccccccccwwX',
+    'XwwccccccccwwX',
+    'XwwwwwwwwwwwwX',
+    'XXXXXXXXXXXXXX'];
+  draw($('doc'), doc, v.doc[0], v.doc[1], v.doc[2]);
+  const lab = $('lab'); lab.style.fontSize = (v.doc[2] * 3.6) + 'px';
+  lab.style.left = (v.doc[0] - 1 * v.doc[2]) + 'px'; lab.style.top = (v.doc[1] + 16.4 * v.doc[2]) + 'px';
+  // a trail of cyan pixels from the bin up to the document
+  const tr = $('trail'); let tt = ''; [0, 1, 2].forEach(i => { tt += `<rect x="0" y="${i * 3 * v.doc[2]}" width="${v.doc[2]}" height="${v.doc[2] * 1.6}" fill="#00A7C2"/>`; });
+  tr.setAttribute('width', v.doc[2]); tr.setAttribute('height', 9 * v.doc[2]); tr.innerHTML = tt;
+  tr.style.left = (v.doc[0] + 6.5 * v.doc[2]) + 'px'; tr.style.top = (v.doc[1] + 21.5 * v.doc[2]) + 'px';
+  // the cursor, pressing Restore
+  const cur = [
+    'X...........',
+    'XX..........',
+    'XwX.........',
+    'XwwX........',
+    'XwwwX.......',
+    'XwwwwX......',
+    'XwwwwwX.....',
+    'XwwwwwwX....',
+    'XwwwwwwwX...',
+    'XwwwwwwwwX..',
+    'XwwwwwwwwwX.',
+    'XwwwwwwXXXXX',
+    'XwwwXwwX....',
+    'XwwXXwwX....',
+    'XwX..XwwX...',
+    'XX...XwwX...',
+    'X.....XwwX..',
+    '......XwwX..',
+    '.......XX...'];
+  document.fonts.ready.then(() => {
+    const b = $('restore').getBoundingClientRect(), k = v.k;
+    draw($('cursor'), cur, (b.left + b.width * .62) / k, (b.top + b.height * .55) / k, 7);
+    document.body.dataset.ready = '1';
+  });
+</script>
+</body></html>

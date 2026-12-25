@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amjadiqbal/filament-deleted-records/main/art/banner-dark.png">
-    <img alt="Deleted Records: a recycle bin for your Filament panel" src="https://raw.githubusercontent.com/amjadiqbal/filament-deleted-records/main/art/banner-light.png" width="100%">
+    <img alt="Deleted Records for Filament: a pixel desktop where Restore brings INV-1042 back out of the bin" src="https://raw.githubusercontent.com/amjadiqbal/filament-deleted-records/main/art/banner-light.png" width="100%">
   </picture>
 </p>
 
